@@ -42,7 +42,6 @@ val supportedDialects: Map<String, List<DialectOption>> = mapOf(
         DialectOption("ar-IQ", "🇮🇶 Iraqi (عراقي)", "Speak and translate using natural everyday Iraqi Arabic dialect (Baghdadi). Use Iraqi vocabulary and pronunciation, never Modern Standard Arabic. Examples of Iraqi words to prefer: شلونك, شنو, هسه, اكو, ماكو, شكو ماكو, وين, ليش, هواية, زين, گلت, جان, اريد"),
         DialectOption("ar-EG", "🇪🇬 Egyptian (مصری)", "Speak and translate using everyday Egyptian Arabic dialect (Masri) and local idioms"),
         DialectOption("ar-SA", "🇸🇦 Gulf / Saudi (خلیجی / سعودی)", "Speak and translate using Gulf / Saudi Arabian dialect (Khaliji)"),
-        
         DialectOption("ar-MA", "🇲🇦 Moroccan (مراکشی / داریجة)", "Speak and translate using Moroccan Arabic (Darija)"),
         DialectOption("ar-DZ", "🇩🇿 Algerian (الجزایری)", "Speak and translate using Algerian Arabic dialect (Derja)"),
         DialectOption("ar-SY", "🇸🇾 Levantine (شامی)", "Speak and translate using natural Levantine Arabic dialect (Shami/Syrian/Lebanese)")
@@ -58,6 +57,7 @@ val supportedDialects: Map<String, List<DialectOption>> = mapOf(
         DialectOption("es-ES", "🇪🇸 Spain (Castilian)", "Speak in Castilian Spanish with Spain pronunciation (distinción)"),
         DialectOption("es-MX", "🇲🇽 Mexican", "Speak in natural Mexican Spanish dialect and vocabulary"),
         DialectOption("es-AR", "🇦🇷 Argentine (Rioplatense)", "Speak in Argentine Rioplatense Spanish with voseo")
+    ),
     "fa" to listOf(
         DialectOption("fa-IR", "🇮🇷 Standard Persian (تهرانی معیار)", "Speak in standard, natural conversational Iranian Persian (Tehran standard)"),
         DialectOption("fa-AF", "🇦🇫 Dari (دری افغانستان)", "Speak in authentic Dari Persian dialect (Afghan Persian)"),
