@@ -15,6 +15,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.launch
+import java.util.concurrent.atomic.AtomicLong
 
 class AudioPlayerManager(private val context: Context) {
     private var audioTrack: AudioTrack? = null
@@ -33,7 +34,14 @@ class AudioPlayerManager(private val context: Context) {
         private const val SAMPLE_RATE = 24000
         private const val CHANNEL_CONFIG = AudioFormat.CHANNEL_OUT_MONO
         private const val AUDIO_FORMAT = AudioFormat.ENCODING_PCM_16BIT
+
+        // Max audio allowed to wait in the queue (2 seconds of 24kHz 16-bit mono).
+        // If the model speaks slower than the source, the queue would grow and the
+        // delay would keep increasing. Anything older than this is skipped to catch up.
+        private const val MAX_BACKLOG_BYTES = SAMPLE_RATE * 2 * 2
     }
+
+    private val queuedBytes = AtomicLong(0)
 
     @Volatile private var currentVolume: Float = 1.0f
     @Volatile private var isDubbingMuted: Boolean = false
@@ -101,7 +109,15 @@ class AudioPlayerManager(private val context: Context) {
         playbackJob = playerScope.launch {
             var prevSample = 0f
             for (chunk in audioChannel) {
+                val backlog = queuedBytes.addAndGet(-chunk.size.toLong())
+
                 if (isDubbingMuted || currentVolume <= 0.01f) {
+                    continue
+                }
+
+                // Too far behind live: skip this old chunk to get back in sync.
+                if (backlog > MAX_BACKLOG_BYTES) {
+                    Log.w(TAG, "Playback backlog ${backlog}B, skipping chunk to catch up")
                     continue
                 }
 
@@ -165,7 +181,10 @@ class AudioPlayerManager(private val context: Context) {
     }
 
     fun playAudioData(data: ByteArray) {
-        audioChannel.trySend(data)
+        queuedBytes.addAndGet(data.size.toLong())
+        if (audioChannel.trySend(data).isFailure) {
+            queuedBytes.addAndGet(-data.size.toLong())
+        }
     }
 
     fun setDubbingAudio(volume: Float, isMuted: Boolean) {
