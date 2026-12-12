@@ -1,3 +1,26 @@
+package com.alad.app.presentation.main
+
+data class DialectOption(
+    val code: String,
+    val label: String,
+    val prompt: String
+)
+
+data class Language(
+    val code: String,
+    val name: String
+)
+
+val supportedLanguages: List<Language> = listOf(
+    Language("ar", "العربية"),
+    Language("en", "English"),
+    Language("es", "Español"),
+    Language("fa", "فارسی"),
+    Language("fr", "Français"),
+    Language("pt", "Português"),
+    Language("de", "Deutsch")
+)
+
 private const val BASE = "Translate only. Output only the translation, no explanations. "
 
 val supportedDialects: Map<String, List<DialectOption>> = mapOf(
