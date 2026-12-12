@@ -1,231 +1,77 @@
-package com.alad.app.core.network
+package com.alad.app.presentation.main
 
-import android.util.Base64
-import android.util.Log
-import okhttp3.*
-import okio.ByteString
-import org.json.JSONArray
-import org.json.JSONObject
+val supportedLanguages = listOf(
+    "af" to "🇿🇦 Afrikaans", "sq" to "🇦🇱 Albanian", "am" to "🇪🇹 Amharic", "ar" to "🇸🇦 Arabic",
+    "hy" to "🇦🇲 Armenian", "az" to "🇦🇿 Azerbaijani", "eu" to "🇪🇸 Basque", "be" to "🇧🇾 Belarusian",
+    "bn" to "🇧🇩 Bengali", "bs" to "🇧🇦 Bosnian", "bg" to "🇧🇬 Bulgarian", "my" to "🇲🇲 Burmese",
+    "ca" to "🇪🇸 Catalan", "ceb" to "🇵🇭 Cebuano", "ny" to "🇲🇼 Chichewa", "zh" to "🇨🇳 Chinese",
+    "co" to "🇫🇷 Corsican", "hr" to "🇭🇷 Croatian", "cs" to "🇨🇿 Czech", "da" to "🇩🇰 Danish",
+    "nl" to "🇳🇱 Dutch", "en" to "🇺🇸 English", "eo" to "🌍 Esperanto", "et" to "🇪🇪 Estonian",
+    "tl" to "🇵🇭 Filipino", "fi" to "🇫🇮 Finnish", "fr" to "🇫🇷 French", "gl" to "🇪🇸 Galician",
+    "ka" to "🇬🇪 Georgian", "de" to "🇩🇪 German", "el" to "🇬🇷 Greek", "gu" to "🇮🇳 Gujarati",
+    "ht" to "🇭🇹 Haitian Creole", "ha" to "🇳🇬 Hausa", "haw" to "🇺🇸 Hawaiian", "iw" to "🇮🇱 Hebrew",
+    "hi" to "🇮🇳 Hindi", "hmn" to "🇱🇦 Hmong", "hu" to "🇭🇺 Hungarian", "is" to "🇮🇸 Icelandic",
+    "ig" to "🇳🇬 Igbo", "id" to "🇮🇩 Indonesian", "ga" to "🇮🇪 Irish", "it" to "🇮🇹 Italian",
+    "ja" to "🇯🇵 Japanese", "jw" to "🇮🇩 Javanese", "kn" to "🇮🇳 Kannada", "kk" to "🇰🇿 Kazakh",
+    "km" to "🇰🇭 Khmer", "rw" to "🇷🇼 Kinyarwanda", "ko" to "🇰🇷 Korean", "ku" to "🇹🇯 Kurdish",
+    "ky" to "🇰🇬 Kyrgyz", "lo" to "🇱🇦 Lao", "la" to "🇻🇦 Latin", "lv" to "🇱🇻 Latvian",
+    "lt" to "🇱🇹 Lithuanian", "lb" to "🇱🇺 Luxembourgish", "mk" to "🇲🇰 Macedonian", "mg" to "🇲🇬 Malagasy",
+    "ms" to "🇲🇾 Malay", "ml" to "🇮🇳 Malayalam", "mt" to "🇲🇹 Maltese", "mi" to "🇳🇿 Maori",
+    "mr" to "🇮🇳 Marathi", "mn" to "🇲🇳 Mongolian", "ne" to "🇳🇵 Nepali", "no" to "🇳🇴 Norwegian",
+    "or" to "🇮🇳 Odia", "ps" to "🇦🇫 Pashto", "fa" to "🇮🇷 Persian", "pl" to "🇵🇱 Polish",
+    "pt" to "🇵🇹 Portuguese", "pa" to "🇮🇳 Punjabi", "ro" to "🇷🇴 Romanian", "ru" to "🇷🇺 Russian",
+    "sm" to "🇼🇸 Samoan", "gd" to "🏴󠁧󠁢󠁳󠁣󠁴󠁿 Scots Gaelic", "sr" to "🇷🇸 Serbian",
+    "sn" to "🇿🇼 Shona", "sd" to "🇵🇰 Sindhi", "si" to "🇱🇰 Sinhala", "sk" to "🇸🇰 Slovak",
+    "sl" to "🇸🇮 Slovenian", "so" to "🇸🇴 Somali", "st" to "🇿🇦 Southern Sotho", "es" to "🇪🇸 Spanish",
+    "su" to "🇮🇩 Sundanese", "sw" to "🇹🇿 Swahili", "sv" to "🇸🇪 Swedish", "tg" to "🇹🇯 Tajik",
+    "ta" to "🇮🇳 Tamil", "tt" to "🇷🇺 Tatar", "te" to "🇮🇳 Telugu", "th" to "🇹🇭 Thai",
+    "tr" to "🇹🇷 Turkish", "tk" to "🇹🇲 Turkmen", "uk" to "🇺🇦 Ukrainian", "ur" to "🇵🇰 Urdu",
+    "ug" to "🇨🇳 Uyghur", "uz" to "🇺🇿 Uzbek", "vi" to "🇻🇳 Vietnamese", "cy" to "🏴󠁧󠁢󠁷󠁬󠁳󠁿 Welsh",
+    "xh" to "🇿🇦 Xhosa", "yi" to "🇮🇱 Yiddish", "yo" to "🇳🇬 Yoruba", "zu" to "🇿🇦 Zulu"
+)
 
-class ALADWebSocketManager(private val client: OkHttpClient) {
-    private var webSocket: WebSocket? = null
-    var onBinaryMessageReceived: ((ByteArray) -> Unit)? = null
-    var onTextMessageReceived: ((String) -> Unit)? = null
-    var onSourceTextReceived: ((String) -> Unit)? = null
-    var onTurnComplete: (() -> Unit)? = null
-    var onStatusChanged: ((String) -> Unit)? = null
+data class DialectOption(
+    val code: String,
+    val displayName: String,
+    val promptInstruction: String
+)
 
-    companion object {
-        private const val TAG = "ALADWebSocketManager"
-        private const val GEMINI_WS_URL = "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent"
-    }
-
-    private var isSetupComplete = false
-    private var currentVoicePersona = "Puck"
-    private var currentDubbingMode = "HYBRID"
-    private var currentTargetDialect = ""
-
-    fun connect(
-        apiKey: String,
-        sourceLang: String,
-        targetLang: String,
-        voicePersona: String = "Puck",
-        dubbingMode: String = "HYBRID",
-        targetDialect: String = ""
-    ) {
-        currentVoicePersona = voicePersona
-        currentDubbingMode = dubbingMode
-        currentTargetDialect = targetDialect
-        val finalUrl = "$GEMINI_WS_URL?key=$apiKey"
-        val request = Request.Builder().url(finalUrl).build()
-        isSetupComplete = false
-
-        webSocket = client.newWebSocket(request, object : WebSocketListener() {
-            override fun onOpen(webSocket: WebSocket, response: Response) {
-                if (webSocket !== this@ALADWebSocketManager.webSocket) return
-                Log.d(TAG, "Connected to Gemini Live API")
-                onStatusChanged?.invoke("Connected")
-                sendGeminiSetup(targetLang, currentVoicePersona, currentDubbingMode, currentTargetDialect)
-            }
-
-            override fun onMessage(webSocket: WebSocket, text: String) {
-                if (webSocket !== this@ALADWebSocketManager.webSocket) return
-                Log.d(TAG, "Raw message: $text")
-                try {
-                    val json = JSONObject(text)
-
-                    if (json.has("serverContent") || json.has("server_content")) {
-                        val serverContent = json.optJSONObject("serverContent") ?: json.optJSONObject("server_content")
-                        if (serverContent != null) {
-                            // 1. Output transcription: translated text for live subtitles
-                            val outputTranscription = serverContent.optJSONObject("outputTranscription")
-                                ?: serverContent.optJSONObject("output_transcription")
-                            if (outputTranscription != null) {
-                                val translatedText = outputTranscription.optString("text", "")
-                                if (translatedText.isNotEmpty()) {
-                                    Log.d(TAG, "Live subtitle output: $translatedText")
-                                    onTextMessageReceived?.invoke(translatedText)
-                                }
-                            }
-
-                            // 2. Input transcription: source speech transcript
-                            val inputTranscription = serverContent.optJSONObject("inputTranscription")
-                                ?: serverContent.optJSONObject("input_transcription")
-                            if (inputTranscription != null) {
-                                val sourceText = inputTranscription.optString("text", "")
-                                if (sourceText.isNotEmpty()) {
-                                    Log.d(TAG, "Source speech input: $sourceText")
-                                    onSourceTextReceived?.invoke(sourceText)
-                                }
-                            }
-
-                            // 3. Model turn parts: audio PCM chunks & optional text parts
-                            val modelTurn = serverContent.optJSONObject("modelTurn") ?: serverContent.optJSONObject("model_turn")
-                            val parts = modelTurn?.optJSONArray("parts")
-                            if (parts != null) {
-                                for (i in 0 until parts.length()) {
-                                    val part = parts.getJSONObject(i)
-
-                                    if (part.has("text")) {
-                                        val textDelta = part.optString("text", "")
-                                        if (textDelta.isNotEmpty()) {
-                                            Log.d(TAG, "Part text: $textDelta")
-                                            onTextMessageReceived?.invoke(textDelta)
-                                        }
-                                    }
-
-                                    val inlineData = part.optJSONObject("inlineData") ?: part.optJSONObject("inline_data")
-                                    if (inlineData != null) {
-                                        val base64Data = inlineData.getString("data")
-                                        val audioBytes = Base64.decode(base64Data, Base64.DEFAULT)
-                                        onBinaryMessageReceived?.invoke(audioBytes)
-                                    }
-                                }
-                            }
-
-                            // 4. Check for turn completion
-                            val turnComplete = serverContent.optBoolean("turnComplete", false)
-                                || serverContent.optBoolean("turn_complete", false)
-                            if (turnComplete) {
-                                Log.d(TAG, "Turn complete from Gemini Live API")
-                                onTurnComplete?.invoke()
-                            }
-                        }
-                    } else if (json.has("setupComplete") || json.has("setup_complete")) {
-                        isSetupComplete = true
-                        Log.d(TAG, "Gemini Setup Complete - Ready for audio streaming")
-                        onStatusChanged?.invoke("Gemini Ready")
-                        pendingAudio.forEach { sendAudioNow(it) }
-                        pendingAudio.clear()
-                    } else if (json.has("error")) {
-                        val errMessage = json.getJSONObject("error").optString("message", "Unknown error")
-                        Log.e(TAG, "API Error: $errMessage")
-                        onStatusChanged?.invoke("Error: $errMessage")
-                    }
-                } catch (e: Exception) {
-                    Log.e(TAG, "Error parsing message", e)
-                }
-            }
-
-            override fun onMessage(webSocket: WebSocket, bytes: ByteString) {
-                if (webSocket !== this@ALADWebSocketManager.webSocket) return
-                val text = bytes.utf8()
-                onMessage(webSocket, text)
-            }
-
-            override fun onClosing(webSocket: WebSocket, code: Int, reason: String) {
-                if (webSocket !== this@ALADWebSocketManager.webSocket) return
-                isSetupComplete = false
-                Log.d(TAG, "Closing: $code $reason")
-                onStatusChanged?.invoke("Disconnected: $reason")
-            }
-
-            override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) {
-                if (webSocket !== this@ALADWebSocketManager.webSocket) return
-                isSetupComplete = false
-                Log.e(TAG, "WebSocket error", t)
-                onStatusChanged?.invoke("Error: ${t.message}")
-            }
-        })
-    }
-
-    private fun sendGeminiSetup(targetLang: String, voicePersona: String, dubbingMode: String, targetDialect: String) {
-        val targetLangCode = targetLang.split("-")[0]
-
-        val dialectInstruction = com.alad.app.presentation.main.supportedDialects[targetLangCode]
-            ?.find { it.code.equals(targetDialect, ignoreCase = true) }
-            ?.promptInstruction ?: if (targetDialect.isNotEmpty()) "Speak and translate in $targetDialect dialect" else ""
-
-        val setupPayload = JSONObject().apply {
-            put("setup", JSONObject().apply {
-                put("model", "models/gemini-3.5-live-translate-preview")
-                put("generationConfig", JSONObject().apply {
-                    put("responseModalities", JSONArray().put("AUDIO"))
-
-                    put("speechConfig", JSONObject().apply {
-                        put("voiceConfig", JSONObject().apply {
-                            put("prebuiltVoiceConfig", JSONObject().apply {
-                                put("voiceName", voicePersona)
-                            })
-                        })
-                    })
-
-                    put("translationConfig", JSONObject().apply {
-                        put("targetLanguageCode", targetLangCode)
-                        put("echoTargetLanguage", true)
-                    })
-                })
-
-                if (dialectInstruction.isNotEmpty()) {
-                    put("systemInstruction", JSONObject().apply {
-                        put("parts", JSONArray().put(JSONObject().apply {
-                            put("text", "You are an expert real-time AI live audio dubber. $dialectInstruction. Maintain natural pacing and high clarity.")
-                        }))
-                    })
-                }
-
-                // Direct children of BidiGenerateContentSetup according to Google Gemini Live API specification
-                put("inputAudioTranscription", JSONObject())
-                put("outputAudioTranscription", JSONObject())
-                put("sessionResumption", JSONObject().apply {
-                    put("handle", JSONObject.NULL)
-                })
-            })
-        }
-        Log.d(TAG, "Setup message payload: $setupPayload")
-        webSocket?.send(setupPayload.toString())
-    }
-
-    private val pendingAudio = mutableListOf<String>()
-
-    fun sendAudioData(pcmData: ByteArray) {
-        val base64Audio = Base64.encodeToString(pcmData, Base64.NO_WRAP)
-        if (!isSetupComplete) {
-            pendingAudio.add(base64Audio)
-            if (pendingAudio.size > 8) pendingAudio.removeAt(0)
-            return
-        }
-        sendAudioNow(base64Audio)
-    }
-
-    private fun sendAudioNow(base64Audio: String) {
-        val inputPayload = JSONObject().apply {
-            put("realtimeInput", JSONObject().apply {
-                put("audio", JSONObject().apply {
-                    put("mimeType", "audio/pcm;rate=16000")
-                    put("data", base64Audio)
-                })
-            })
-        }
-        webSocket?.send(inputPayload.toString())
-    }
-
-    fun disconnect() {
-        isSetupComplete = false
-        pendingAudio.clear()
-        val oldSocket = webSocket
-        webSocket = null
-        oldSocket?.close(1000, "User requested stop")
-        onStatusChanged?.invoke("Disconnected")
-    }
-}
+val supportedDialects: Map<String, List<DialectOption>> = mapOf(
+    "ar" to listOf(
+        DialectOption("ar-STANDARD", "🌍 Modern Standard (فصحی)", "Speak in clear Modern Standard Arabic (Fusha)"),
+        DialectOption("ar-IQ", "🇮🇶 Iraqi (عراقي)", "Translate into Iraqi Arabic (Baghdadi dialect) for the ENTIRE session. EVERY sentence must be in Iraqi dialect, even short ones, and you must never drift into Egyptian, Gulf, Levantine or Modern Standard Arabic. Iraqi features to use: شلون (how), شنو (what), وين (where), ليش (why), شكد (how much), اكو and ماكو (there is and there is not), هسه (now), هواية (a lot), زين (good), خوش (nice), اريد (I want), گال and گلت (said, with گ for qaf), چان (was), دا plus verb for ongoing action like دا اكتب, راح plus verb for the future, هاي and هذا and هذول (this and these), يمعود, عيوني, شلونك. Never use Egyptian words such as ده دي إزاي عايز كده بقى دلوقتي مش فين. Never use Gulf words such as وش ايش الحين ابغى. Never use Levantine words such as شو هلق كتير بدي"),        DialectOption("ar-EG", "🇪🇬 Egyptian (مصری)", "Speak and translate using everyday Egyptian Arabic dialect (Masri) and local idioms"),
+        DialectOption("ar-SA", "🇸🇦 Gulf / Saudi (خلیجی / سعودی)", "Speak and translate using Gulf / Saudi Arabian dialect (Khaliji)"),
+        DialectOption("ar-MA", "🇲🇦 Moroccan (مراکشی / داریجة)", "Speak and translate using Moroccan Arabic (Darija)"),
+        DialectOption("ar-DZ", "🇩🇿 Algerian (الجزایری)", "Speak and translate using Algerian Arabic dialect (Derja)"),
+        DialectOption("ar-SY", "🇸🇾 Levantine (شامی)", "Speak and translate using natural Levantine Arabic dialect (Shami/Syrian/Lebanese)")
+    ),
+    "en" to listOf(
+        DialectOption("en-US", "🇺🇸 American", "Speak in natural General American English pronunciation and vocabulary"),
+        DialectOption("en-GB", "🇬🇧 British", "Speak in British English (Received Pronunciation)"),
+        DialectOption("en-AU", "🇦🇺 Australian", "Speak in natural Australian English accent and terminology"),
+        DialectOption("en-IN", "🇮🇳 Indian", "Speak in clear Indian English accent")
+    ),
+    "es" to listOf(
+        DialectOption("es-419", "🌎 Latin American (Neutral)", "Speak in neutral Latin American Spanish (Español neutro)"),
+        DialectOption("es-ES", "🇪🇸 Spain (Castilian)", "Speak in Castilian Spanish with Spain pronunciation (distinción)"),
+        DialectOption("es-MX", "🇲🇽 Mexican", "Speak in natural Mexican Spanish dialect and vocabulary"),
+        DialectOption("es-AR", "🇦🇷 Argentine (Rioplatense)", "Speak in Argentine Rioplatense Spanish with voseo")
+    ),
+    "fa" to listOf(
+        DialectOption("fa-IR", "🇮🇷 Standard Persian (تهرانی معیار)", "Speak in standard, natural conversational Iranian Persian (Tehran standard)"),
+        DialectOption("fa-AF", "🇦🇫 Dari (دری افغانستان)", "Speak in authentic Dari Persian dialect (Afghan Persian)"),
+        DialectOption("tg-TJ", "🇹🇯 Tajiki (تاجیکی)", "Speak in Tajiki Persian phrasing")
+    ),
+    "fr" to listOf(
+        DialectOption("fr-FR", "🇫🇷 France (Standard)", "Speak in standard metropolitan French pronunciation"),
+        DialectOption("fr-CA", "🇨🇦 Canadian (Québécois)", "Speak in Quebec Canadian French accent and vocabulary")
+    ),
+    "pt" to listOf(
+        DialectOption("pt-BR", "🇧🇷 Brazilian", "Speak in natural Brazilian Portuguese (Português do Brasil)"),
+        DialectOption("pt-PT", "🇵🇹 European", "Speak in European Portuguese (Português de Portugal)")
+    ),
+    "de" to listOf(
+        DialectOption("de-DE", "🇩🇪 Standard German", "Speak in Standard German (Hochdeutsch)"),
+        DialectOption("de-AT", "🇦🇹 Austrian", "Speak in Austrian German phrasing")
+    )
+)
